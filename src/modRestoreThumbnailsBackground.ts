@@ -16,6 +16,11 @@ type RestoreState =
     };
 
 function cleanupThumbnailBackground(thumbnail: WorkspaceThumbnail): void {
+    if (thumbnail._overtueDestroyId) {
+        thumbnail.disconnect(thumbnail._overtueDestroyId);
+        thumbnail._overtueDestroyId = 0;
+    }
+
     const bgManager = thumbnail._bgManager;
     if (!bgManager) {
         return;
@@ -59,6 +64,22 @@ function restoreThumbnailBackground(thumbnail: WorkspaceThumbnail): void {
     thumbnail._bgManagerChangedId = bgManager.connect('changed', requeue);
 }
 
+function attachThumbnailBackground(
+    thumbnail: WorkspaceThumbnail,
+    trackedThumbnails: Set<WorkspaceThumbnail>,
+): void {
+    restoreThumbnailBackground(thumbnail);
+    if (!thumbnail._overtueDestroyId) {
+        thumbnail._overtueDestroyId = thumbnail.connect('destroy', () => {
+            // Firing already, so don't disconnect self mid-emission.
+            thumbnail._overtueDestroyId = 0;
+            cleanupThumbnailBackground(thumbnail);
+            trackedThumbnails.delete(thumbnail);
+        });
+    }
+    trackedThumbnails.add(thumbnail);
+}
+
 export default class RestoreThumbnailsBackgroundMod extends Mod {
     private state: RestoreState = {kind: 'disabled'};
 
@@ -77,20 +98,7 @@ export default class RestoreThumbnailsBackgroundMod extends Mod {
                     monitorIndex,
                 ): void {
                     originalMethod.call(this, metaWorkspace, monitorIndex);
-                    thumbnails.add(this);
-                    restoreThumbnailBackground(this);
-                };
-            },
-        );
-
-        injectionManager.overrideMethod(
-            WorkspaceThumbnail.prototype,
-            '_onDestroy',
-            originalMethod => {
-                return function (this: WorkspaceThumbnail): void {
-                    cleanupThumbnailBackground(this);
-                    thumbnails.delete(this);
-                    originalMethod.call(this);
+                    attachThumbnailBackground(this, thumbnails);
                 };
             },
         );
@@ -141,8 +149,7 @@ export default class RestoreThumbnailsBackgroundMod extends Mod {
         trackedThumbnails: Set<WorkspaceThumbnail>,
     ): void {
         for (const thumbnail of thumbnailsBox?._thumbnails ?? []) {
-            restoreThumbnailBackground(thumbnail);
-            trackedThumbnails.add(thumbnail);
+            attachThumbnailBackground(thumbnail, trackedThumbnails);
         }
     }
 

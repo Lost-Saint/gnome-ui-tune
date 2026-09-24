@@ -15,8 +15,13 @@ declare module 'resource:///org/gnome/shell/ui/workspaceThumbnail.js' {
         _bgManager?: ShellBackgroundManager | null;
         _bgManagerLoadedId?: number;
         _bgManagerChangedId?: number;
+        _overtueDestroyId?: number;
         _init(metaWorkspace: MetaWorkspace, monitorIndex: number): void;
         _onDestroy(): void;
+        // Narrow GObject signal API used by mods (Shell binds
+        // 'destroy' itself in WorkspaceThumbnail._init).
+        connect(signal: 'destroy', callback: () => void): number;
+        disconnect(handlerId: number): void;
     }
     interface WorkspaceThumbnailConstructor {
         readonly prototype: WorkspaceThumbnail;
