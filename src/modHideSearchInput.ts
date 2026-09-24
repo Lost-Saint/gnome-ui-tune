@@ -47,7 +47,13 @@ export default class HideSearchInputMod extends Mod {
 
         this.searchActiveId = Main.overview.searchController.connect(
             'notify::search-active',
-            () => this.hideSearch(),
+            () => {
+                if (Main.overview.searchController.searchActive) {
+                    this.showSearch();
+                } else {
+                    this.hideSearch();
+                }
+            },
         );
 
         this.hideSearch();
