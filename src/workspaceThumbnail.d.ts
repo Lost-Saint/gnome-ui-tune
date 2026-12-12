@@ -1,5 +1,5 @@
 // @girs does not declare workspaceThumbnail.js. These are the parts used by
-// this extension in Shell 48-50. This file has no top-level imports so it
+// this extension in Shell 48-51. This file has no top-level imports so it
 // registers a new ambient module instead of augmenting a missing module.
 type ClutterActor = import('gi://Clutter').default.Actor;
 type MetaWorkspace = import('gi://Meta').default.Workspace;
@@ -12,7 +12,7 @@ declare module 'resource:///org/gnome/shell/ui/workspaceThumbnail.js' {
         _contents: ClutterActor;
         monitorIndex: number;
         // Attached by modRestoreThumbnailsBackground while the mod is enabled.
-        _bgManager?: ShellBackgroundManager | null;
+        _overtueBgManager?: ShellBackgroundManager | null;
         _bgManagerLoadedId?: number;
         _bgManagerChangedId?: number;
         _overtueDestroyId?: number;

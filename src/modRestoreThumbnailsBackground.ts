@@ -21,11 +21,11 @@ function cleanupThumbnailBackground(thumbnail: WorkspaceThumbnail): void {
         thumbnail._overtueDestroyId = 0;
     }
 
-    const bgManager = thumbnail._bgManager;
+    const bgManager = thumbnail._overtueBgManager;
     if (!bgManager) {
         return;
     }
-    thumbnail._bgManager = null;
+    thumbnail._overtueBgManager = null;
 
     if (thumbnail._bgManagerLoadedId) {
         bgManager.disconnect(thumbnail._bgManagerLoadedId);
@@ -41,14 +41,17 @@ function cleanupThumbnailBackground(thumbnail: WorkspaceThumbnail): void {
 }
 
 function restoreThumbnailBackground(thumbnail: WorkspaceThumbnail): void {
-    if (thumbnail._bgManager) return;
+    if (thumbnail._overtueBgManager) return;
 
     const bgManager = new BackgroundManager({
         monitorIndex: thumbnail.monitorIndex,
         container: thumbnail._contents,
         vignette: false,
     });
-    thumbnail._bgManager = bgManager;
+    // Not `_bgManager`: other extensions (V-Shell) store their own
+    // BackgroundManager under that name after we run, and cleanup would
+    // then disconnect our signal ids from their manager and throw.
+    thumbnail._overtueBgManager = bgManager;
 
     // Shell 50: when the wallpaper image finishes loading after the
     // thumbnail is built (cold cache on cold boot, or after resume
@@ -58,7 +61,7 @@ function restoreThumbnailBackground(thumbnail: WorkspaceThumbnail): void {
     // (e.g. switching workspaces) forces a relayout. Force one
     // ourselves on every load and on every actor swap.
     const requeue = (): undefined => {
-        thumbnail._bgManager?.backgroundActor?.queue_relayout();
+        thumbnail._overtueBgManager?.backgroundActor?.queue_relayout();
     };
     thumbnail._bgManagerLoadedId = bgManager.connect('loaded', requeue);
     thumbnail._bgManagerChangedId = bgManager.connect('changed', requeue);
