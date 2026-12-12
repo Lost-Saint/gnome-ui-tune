@@ -21,18 +21,27 @@ export default class HideSearchInputMod extends Mod {
             height: searchEntry.height + verticalPadding,
             mode: Clutter.AnimationMode.EASE,
             duration: 10,
+            onComplete: () => {
+                searchEntry.opacity = 255;
+            },
         });
     }
 
     private hideSearch(): void {
-        const container = Main.overview.searchEntry?.get_parent();
-        if (!container) return;
+        const searchEntry = Main.overview.searchEntry;
+        const container = searchEntry?.get_parent();
+        if (!searchEntry || !container) return;
         const verticalPadding =
             container instanceof St.Widget
                 ? container.get_theme_node().get_vertical_padding()
                 : null;
         if (verticalPadding === null) return;
 
+        // Squeezed to zero height, the entry would still be painted, and St
+        // renders its shadow offscreen at that size: Cogl then warns about a
+        // 0x0 viewport on every frame. Fully transparent actors aren't painted,
+        // and the entry keeps key focus for type-to-search.
+        searchEntry.opacity = 0;
         container.ease({
             height: verticalPadding,
             mode: Clutter.AnimationMode.EASE,
