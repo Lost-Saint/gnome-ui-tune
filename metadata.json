@@ -4,5 +4,5 @@
   "url": "https://lost-saint.gg/overtue",
   "uuid": "overtue@lost-saint.gg",
   "settings-schema": "org.gnome.shell.extensions.overtue",
-  "shell-version": ["48", "49", "50"]
+  "shell-version": ["48", "49", "50", "51"]
 }
